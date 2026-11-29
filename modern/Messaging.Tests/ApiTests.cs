@@ -14,15 +14,15 @@ using Xunit;
 
 namespace Messaging.Tests;
 
-public sealed class TestApi : WebApplicationFactory<Program>
+public sealed class TestApi(string environment = "Testing", bool serverTiming = false) : WebApplicationFactory<Program>
 {
     private readonly string path = Path.Combine(Path.GetTempPath(), $"messages-{Guid.NewGuid():N}.db");
     private readonly SymmetricSecurityKey key = new(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Testing");
+        builder.UseEnvironment(environment);
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
-            new Dictionary<string, string?> { ["ConnectionStrings:Messages"] = $"Data Source={path};Pooling=False;Default Timeout=10" }));
+            new Dictionary<string, string?> { ["Diagnostics:ServerTiming"] = serverTiming.ToString(), ["ConnectionStrings:Messages"] = $"Data Source={path};Pooling=False;Default Timeout=10" }));
         builder.ConfigureServices(services => services.PostConfigure<JwtBearerOptions>("Bearer", options =>
         {
             options.TokenValidationParameters = new TokenValidationParameters

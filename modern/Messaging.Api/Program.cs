@@ -31,6 +31,7 @@ app.Use(async (context, next) =>
     await next(context);
 });
 app.UseAuthentication();
+app.UseDeveloperServerTiming();
 app.UseAuthorization();
 app.MapGet("/health", () => Results.Ok(new { status = "alive" }));
 app.MapGet("/health/ready", (MessageStore store, HttpContext context) =>
@@ -47,7 +48,7 @@ app.MapGet("/health/ready", (MessageStore store, HttpContext context) =>
     }
 });
 var messages = app.MapGroup("/api/messages").RequireAuthorization("messaging");
-messages.MapPost("/", (SendMessage input, ClaimsPrincipal user, MessageStore store) =>
+messages.MapPost("/", (SendMessage input, ClaimsPrincipal user, MessageStore store, HttpContext context) =>
 {
     if (!ValidId(input.RecipientId) || !ValidId(input.ClientMessageId) ||
         string.IsNullOrWhiteSpace(input.Body) || input.Body.Length > 4000)
@@ -55,6 +56,7 @@ messages.MapPost("/", (SendMessage input, ClaimsPrincipal user, MessageStore sto
             detail: "RecipientId and ClientMessageId must be 1–128 nonblank characters; Body must be 1–4000.");
     try
     {
+        using var timing = context.Features.Get<ServerTimings>()?.MeasureDatabase();
         var result = store.Send(user.FindFirstValue("tenant_id")!, user.FindFirstValue("sub")!, input);
         return Results.Json(result, statusCode: result.Replayed ? 200 : 201);
     }
@@ -65,13 +67,14 @@ messages.MapPost("/", (SendMessage input, ClaimsPrincipal user, MessageStore sto
     }
 });
 messages.MapGet("/conversations/{peer}", (string peer, long? after, int? limit,
-    ClaimsPrincipal user, MessageStore store) =>
+    ClaimsPrincipal user, MessageStore store, HttpContext context) =>
 {
     var cursor = after ?? 0;
     var size = limit ?? 50;
     if (!ValidId(peer) || cursor < 0 || size is < 1 or > 100)
         return Results.Problem(statusCode: 400, title: "Invalid page",
             detail: "Use a nonnegative after cursor and a limit between 1 and 100.");
+    using var timing = context.Features.Get<ServerTimings>()?.MeasureDatabase();
     return Results.Ok(store.Conversation(user.FindFirstValue("tenant_id")!,
         user.FindFirstValue("sub")!, peer, cursor, size));
 });
