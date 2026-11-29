@@ -1,0 +1,22 @@
+name: .NET 11 topic labs
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  async:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        runtimeAsync: ['false', 'true']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+      - run: dotnet run --project labs/RuntimeAsync -c Release -p:RuntimeAsync=${{ matrix.runtimeAsync }}
