@@ -110,3 +110,17 @@ compliant HTTP caches not to retain responses; it does not clear previously
 stored data, application logs or client-side state. TLS, authentication and
 tenant authorization are still required. Run
 `dotnet test modern/ModernMessaging.sln --configuration Release`.
+
+## Recent .NET topic demonstrations
+
+| Topic | Start here | Evidence and scope |
+|---|---|---|
+| ASP.NET Core Server-Timing | [Diagnostic guide](docs/server-timing.md) | Opt-in development headers, named database scopes and disclosure-policy tests |
+| Runtime Async | [Comparison lab](labs/RuntimeAsync/README.md) | Isolated .NET 11 program; semantic checks in enabled and disabled compiler modes |
+| C# 15 union types | [Result lab](labs/UnionResults/README.md) | Explicit outcome cases and included checks; execution unverified |
+| Durable Task design | [Approval decision core](docs/durable-approval.md) | Seven deterministic policy cases; hosting, persistence and external dispatch are not implemented |
+| Qt Bridge, Reactor and communication models | [Decision notes](docs/technology-decisions.md) | Sourced evaluation; no desktop application or compatibility migration claimed |
+
+The messaging API remains .NET 10. The Runtime Async lab has its own CI; union-lab execution remains unverified.
+Examples demonstrate engineering choices and limitations; they make no
+production-scale or performance-improvement claims.
