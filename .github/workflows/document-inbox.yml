@@ -1,0 +1,33 @@
+name: Document inbox
+on:
+  push:
+    branches: [main, document-inbox-checks]
+    paths: ['labs/DocumentInbox/**', '.github/workflows/document-inbox.yml', 'Directory.*', 'global.json', 'NuGet.config']
+  pull_request:
+    paths: ['labs/DocumentInbox/**', '.github/workflows/document-inbox.yml', 'Directory.*', 'global.json', 'NuGet.config']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: disposable
+          POSTGRES_DB: inbox
+        ports: ['5432/tcp']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet run --project labs/DocumentInbox/Checks -c Release
+        env:
+          INBOX_DB: 'Host=localhost;Port=${{ job.services.postgres.ports[5432] }};Database=inbox;Username=postgres;Password=disposable'
