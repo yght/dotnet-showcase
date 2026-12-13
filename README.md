@@ -3,6 +3,12 @@
 A portfolio of messaging design decisions, with a runnable **.NET 10 API** and an
 older .NET Core sample retained for context. Start with the modern implementation.
 
+## Document ingestion lab · .NET 10 and PostgreSQL
+
+[Run the document inbox](labs/DocumentInbox/README.md) to see how two workers
+handle duplicate deliveries and out-of-order DOCX revisions. The checks use
+PostgreSQL advisory locks and inject a failed write between receipt and commit.
+
 ## What I want to demonstrate
 
 - **Reliable APIs:** a retry with the same client message ID returns the original message; changed content conflicts.
